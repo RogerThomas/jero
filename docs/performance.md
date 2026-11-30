@@ -1,13 +1,13 @@
 # Performance / Benchmarks
 
-Four workloads, ten frameworks, one worker on one dedicated core each. Every app, the
+Four workloads, nine frameworks, one worker on one dedicated core each. Every app, the
 harness, and the full methodology are public at
 [api-benchmarks](https://github.com/RogerThomas/api-benchmarks).
 
-**TL;DR:** jero is the fastest Python framework on all four workloads, by 1.03× to
-1.27× over Django Bolt and 1.35× to 4.8× over BlackSheep, Litestar, and FastAPI. Per
-core, it beats Go's Gin on all four and is the fastest of all ten on three of them;
-only Bun's Elysia is faster, on the pure framework path.
+**TL;DR:** jero is the fastest Python framework on all four workloads, by 1.02× to
+1.27× over Django Bolt and 1.28× to 4.5× over BlackSheep, Litestar, and FastAPI. Per
+core, it beats Go's Gin on all four and is the fastest of all nine on two of them;
+only Bun's Elysia is faster, on the pure framework path and the outbound hop.
 
 <p align="center">
   <img src="assets/bench-grid.svg" alt="Benchmark results: jero is the fastest Python framework across all four workloads" width="820">
@@ -28,19 +28,21 @@ Each panel is scaled to its own fastest framework; the labels show absolute thro
 | Concurrency     | 128 connections, closed loop                                      |
 | Duration        | 60s per attempt, after an untimed 3s warm-up                      |
 | Best-of-N       | 3 attempts, highest throughput kept                               |
-| Python          | 3.14.9 (uv's standalone CPython, every Python framework)          |
-| Python server   | [peregrine](https://pypi.org/project/peregrine-server/) 1.2.0 + uvloop (Flask via peregrine WSGI; Robyn and Django Bolt ship their own Rust servers) |
-| Outbound client | lothc 0.3.0 (native transport) for every Python framework         |
+| Python          | 3.15.2 (uv's standalone CPython, every Python framework)          |
+| Python server   | [peregrine](https://pypi.org/project/peregrine-server/) 1.2.0 + uvloop (Flask via peregrine WSGI; Django Bolt ships its own Rust server) |
+| Outbound client | lothc 0.4.1 (native transport) for every Python framework         |
 | Database driver | fastpg for the async Python fleet; psycopg for sync Flask         |
 | Pools           | 64 connections per framework, database and outbound HTTP alike    |
-| Versions        | jero 0.4.0, Django Bolt 0.13.0, FastAPI 0.162.5                   |
-| Run             | `20261113T094529`, all ten frameworks, api-benchmarks commit `da79feb` |
+| Versions        | jero 0.4.1, Django Bolt 0.13.0, FastAPI 0.165.0                   |
+| Run             | [`20261130T122942`](https://github.com/RogerThomas/api-benchmarks/tree/main/reports/20261130T122942), all nine frameworks, api-benchmarks commit `b35266e` |
 
 - **Correctness first.** Every framework passed a 100-request body check before load
   and returned 100% expected statuses under it.
 - **Shared libraries.** Every Python framework uses the same HTTP client (lothc) and JWT
   decoder (ryjwt), and every async one the same Postgres driver (fastpg; Django Bolt
   included, bypassing Django's ORM; sync Flask uses psycopg). jero's author wrote all three, and this benchmark.
+  Python-vs-Python results compare the frameworks; Python against Go, Java, or Bun also
+  reflects these libraries against each language's usual ones.
 - **Native code.** The Python stacks do their JSON, JWT, database, and HTTP-client work
   in C and Rust extensions; Gin uses `encoding/json`, golang-jwt, and pgx.
 - **Otherwise idiomatic.** The differences between apps are listed under "Known,
@@ -58,16 +60,15 @@ Route, build a typed JSON response with a custom header, encode. No I/O.
 
 | Framework            | req/s      | mean       | p99        | vs jero   |
 | :------------------- | :--------- | :--------- | :--------- | :-------- |
-| elysia *(Bun)*       | 144.2k     | 0.89ms     | 1.86ms     | 1.44×     |
-| **jero**             | **99.9k**  | **1.27ms** | **1.32ms** | **1.00×** |
-| django-bolt          | 91.2k      | 1.40ms     | 1.43ms     | 0.91×     |
-| gin *(Go)*           | 88.1k      | 1.46ms     | 3.28ms     | 0.88×     |
-| blacksheep           | 74.2k      | 1.72ms     | 1.77ms     | 0.74×     |
-| litestar             | 49.2k      | 2.59ms     | 2.64ms     | 0.49×     |
-| robyn                | 43.6k      | 2.93ms     | 3.04ms     | 0.44×     |
-| spring-boot *(Java)* | 41.7k      | 3.06ms     | 4.86ms     | 0.42×     |
-| fastapi              | 29.5k      | 4.32ms     | 4.45ms     | 0.30×     |
-| flask                | 26.9k      | 4.74ms     | 4.86ms     | 0.27×     |
+| elysia *(Bun)*       | 153.3k     | 0.83ms     | 1.35ms     | 1.54×     |
+| **jero**             | **99.6k**  | **1.28ms** | **1.32ms** | **1.00×** |
+| django-bolt          | 91.7k      | 1.39ms     | 1.42ms     | 0.92×     |
+| gin *(Go)*           | 85.6k      | 1.50ms     | 3.41ms     | 0.86×     |
+| blacksheep           | 78.0k      | 1.63ms     | 1.68ms     | 0.78×     |
+| litestar             | 50.2k      | 2.53ms     | 2.59ms     | 0.50×     |
+| spring-boot *(Java)* | 40.9k      | 3.12ms     | 4.94ms     | 0.41×     |
+| fastapi              | 31.5k      | 4.04ms     | 4.09ms     | 0.32×     |
+| flask                | 27.9k      | 4.58ms     | 4.71ms     | 0.28×     |
 
 ### 2. `POST /movies`: JWT auth and body validation
 
@@ -75,16 +76,15 @@ JWT auth, decode and validate a five-field body, return it with a new id, `201`.
 
 | Framework            | req/s      | mean       | p99        | vs jero   |
 | :------------------- | :--------- | :--------- | :--------- | :-------- |
-| **jero**             | **84.0k**  | **1.51ms** | **1.57ms** | **1.00×** |
-| django-bolt          | 81.8k      | 1.56ms     | 1.59ms     | 0.97×     |
-| gin *(Go)*           | 53.7k      | 2.39ms     | 5.07ms     | 0.64×     |
-| elysia *(Bun)*       | 40.7k      | 3.14ms     | 6.06ms     | 0.48×     |
-| blacksheep           | 33.6k      | 3.78ms     | 3.84ms     | 0.40×     |
-| litestar             | 30.3k      | 4.20ms     | 4.27ms     | 0.36×     |
-| spring-boot *(Java)* | 26.8k      | 4.77ms     | 7.31ms     | 0.32×     |
-| robyn                | 26.7k      | 4.78ms     | 4.86ms     | 0.32×     |
-| flask                | 20.1k      | 6.35ms     | 6.49ms     | 0.24×     |
-| fastapi              | 17.6k      | 7.26ms     | 7.44ms     | 0.21×     |
+| **jero**             | **83.8k**  | **1.51ms** | **1.57ms** | **1.00×** |
+| django-bolt          | 82.3k      | 1.55ms     | 1.59ms     | 0.98×     |
+| gin *(Go)*           | 52.5k      | 2.44ms     | 5.19ms     | 0.63×     |
+| elysia *(Bun)*       | 49.8k      | 2.56ms     | 4.59ms     | 0.59×     |
+| blacksheep           | 35.5k      | 3.59ms     | 3.65ms     | 0.42×     |
+| litestar             | 28.6k      | 4.45ms     | 4.54ms     | 0.34×     |
+| spring-boot *(Java)* | 27.0k      | 4.73ms     | 7.21ms     | 0.32×     |
+| flask                | 21.0k      | 6.09ms     | 6.24ms     | 0.25×     |
+| fastapi              | 18.8k      | 6.80ms     | 6.89ms     | 0.22×     |
 
 ### 3. `GET /catalog`: the outbound hop
 
@@ -92,16 +92,15 @@ An authenticated call to a Rust upstream, decoded into a typed model and returne
 
 | Framework            | req/s      | mean       | p99        | vs jero   |
 | :------------------- | :--------- | :--------- | :--------- | :-------- |
-| **jero**             | **51.8k**  | **2.46ms** | **2.65ms** | **1.00×** |
-| elysia *(Bun)*       | 44.8k      | 2.85ms     | 4.81ms     | 0.87×     |
-| django-bolt          | 41.9k      | 3.05ms     | 4.03ms     | 0.81×     |
-| gin *(Go)*           | 32.7k      | 3.91ms     | 7.14ms     | 0.63×     |
-| blacksheep           | 31.8k      | 4.01ms     | 4.29ms     | 0.62×     |
-| litestar             | 26.6k      | 4.82ms     | 7.65ms     | 0.51×     |
-| robyn                | 23.1k      | 5.54ms     | 8.41ms     | 0.45×     |
-| spring-boot *(Java)* | 20.0k      | 6.40ms     | 9.80ms     | 0.39×     |
-| flask                | 16.7k      | 7.64ms     | 7.96ms     | 0.32×     |
-| fastapi              | 11.7k      | 11.07ms    | 28.19ms    | 0.23×     |
+| elysia *(Bun)*       | 55.0k      | 2.32ms     | 3.79ms     | 1.07×     |
+| **jero**             | **51.6k**  | **2.47ms** | **2.67ms** | **1.00×** |
+| django-bolt          | 41.8k      | 3.06ms     | 4.04ms     | 0.81×     |
+| blacksheep           | 32.9k      | 3.87ms     | 4.14ms     | 0.64×     |
+| gin *(Go)*           | 31.6k      | 4.05ms     | 7.49ms     | 0.61×     |
+| litestar             | 26.9k      | 4.76ms     | 8.35ms     | 0.52×     |
+| spring-boot *(Java)* | 19.5k      | 6.56ms     | 10.29ms    | 0.38×     |
+| flask                | 17.3k      | 7.40ms     | 7.73ms     | 0.33×     |
+| fastapi              | 16.5k      | 7.79ms     | 17.75ms    | 0.32×     |
 
 Elysia relays the upstream JSON without decoding it into a typed model.
 
@@ -112,23 +111,22 @@ their native drivers.
 
 | Framework            | req/s      | mean       | p99        | vs jero   |
 | :------------------- | :--------- | :--------- | :--------- | :-------- |
-| **jero**             | **46.2k**  | **2.76ms** | **3.33ms** | **1.00×** |
-| gin *(Go)*           | 37.8k      | 3.39ms     | 7.14ms     | 0.82×     |
-| django-bolt          | 36.3k      | 3.52ms     | 4.35ms     | 0.79×     |
-| blacksheep           | 29.7k      | 4.31ms     | 5.39ms     | 0.64×     |
-| elysia *(Bun)*       | 26.5k      | 4.82ms     | 9.34ms     | 0.57×     |
-| robyn                | 22.1k      | 5.79ms     | 8.62ms     | 0.48×     |
-| litestar             | 22.0k      | 5.83ms     | 8.44ms     | 0.48×     |
-| spring-boot *(Java)* | 20.2k      | 6.33ms     | 10.29ms    | 0.44×     |
-| fastapi              | 10.0k      | 12.93ms    | 30.44ms    | 0.22×     |
-| flask                | 9.0k       | 14.26ms    | 15.79ms    | 0.19×     |
+| **jero**             | **47.0k**  | **2.72ms** | **3.25ms** | **1.00×** |
+| django-bolt          | 37.1k      | 3.45ms     | 4.15ms     | 0.79×     |
+| gin *(Go)*           | 36.1k      | 3.56ms     | 7.85ms     | 0.77×     |
+| elysia *(Bun)*       | 34.1k      | 3.75ms     | 7.20ms     | 0.73×     |
+| blacksheep           | 31.0k      | 4.12ms     | 5.26ms     | 0.66×     |
+| litestar             | 21.6k      | 5.93ms     | 8.54ms     | 0.46×     |
+| spring-boot *(Java)* | 20.2k      | 6.32ms     | 10.16ms    | 0.43×     |
+| fastapi              | 14.0k      | 9.15ms     | 19.74ms    | 0.30×     |
+| flask                | 9.7k       | 13.16ms    | 14.64ms    | 0.21×     |
 
 ## Caveats
 
 - **Only one core was measured.** Go and the JVM scale across cores inside one
-  process; Python and Bun add processes, each with its own memory (~40–83M per Python
-  worker here, against Gin's ~10–28M).
-- **Spring Boot ran on JVM defaults** at ~615–673M resident; a tuned footprint was not
+  process; Python and Bun add processes, each with its own memory (~40–79M per Python
+  worker here, against Gin's ~10–29M).
+- **Spring Boot ran on JVM defaults** at ~616–680M resident; a tuned footprint was not
   measured.
 - **A benchmark is not your app.** Fixed payloads on an idle host. Measure the workload
   you care about.

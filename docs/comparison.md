@@ -104,7 +104,7 @@ shape.
 Choose FastAPI when you want the ecosystem, the broadest familiarity, rich OpenAPI
 support today, and flexible dependency ergonomics. Choose jero when you want a stricter
 msgspec-first design with class resources, explicit wiring, aggressive startup
-validation, and 3.4× to 4.8× FastAPI's throughput on the same workloads (see
+validation, and 3.1× to 4.5× FastAPI's throughput on the same workloads (see
 [Performance / Benchmarks](performance.md)).
 
 ## Compared with BlackSheep
@@ -112,7 +112,7 @@ validation, and 3.4× to 4.8× FastAPI's throughput on the same workloads (see
 BlackSheep is one of the frameworks jero looks up to on performance. It has shown that
 Python ASGI frameworks can be extremely fast while still feeling productive.
 
-jero reaches 1.35× to 2.5× BlackSheep's throughput on the same workloads (see
+jero reaches 1.28× to 2.4× BlackSheep's throughput on the same workloads (see
 [Performance / Benchmarks](performance.md)). The bigger difference is philosophy. jero
 narrows the API surface around typed `Struct` contracts, class-based resources, no
 container, and startup validation. It gives up some flexibility to make the framework
