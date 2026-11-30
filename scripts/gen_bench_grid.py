@@ -107,7 +107,7 @@ def _footer(run: RunConfig, context: RunConfig | None, cross_language: dict[str,
         (
             f"req/s, higher is better · {run.loadgen}, {run.vus} {concurrency} · {run.duration} · "
             f"best-of-{run.best_of} · 1 dedicated core · EC2 {run.ec2_instance_type} · "
-            f"Python 3.14 ({run.python_server or 'peregrine'}+uvloop)"
+            f"Python 3.15 ({run.python_server or 'peregrine'}+uvloop)"
         ),
         f"run {run.run_id}",
     ]

@@ -204,11 +204,11 @@ app = App()
 
 ## Performance / Benchmarks
 
-Four workloads, ten frameworks, one worker on one dedicated core each: Python (Django
-Bolt, BlackSheep, Litestar, Robyn, FastAPI, Flask), Go (Gin), Bun (Elysia), and Java
-(Spring Boot). **jero is the fastest Python framework on all four**, by 1.03× to 1.27×
-over Django Bolt and 1.35× to 4.8× over BlackSheep, Litestar, and FastAPI. Per core, it
-beats Gin on all four and is the fastest of all ten on three of them.
+Four workloads, nine frameworks, one worker on one dedicated core each: Python (Django
+Bolt, BlackSheep, Litestar, FastAPI, Flask), Go (Gin), Bun (Elysia), and Java
+(Spring Boot). **jero is the fastest Python framework on all four**, by 1.02× to 1.27×
+over Django Bolt and 1.28× to 4.5× over BlackSheep, Litestar, and FastAPI. Per core, it
+beats Gin on all four and is the fastest of all nine on two of them.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/RogerThomas/jero/main/docs/assets/bench-grid.svg" alt="Benchmark results: jero is the fastest Python framework across all four workloads" width="820">
@@ -218,16 +218,15 @@ On the pure framework path (a typed JSON `GET`):
 
 | Framework            | `GET /info` req/s | vs jero   |
 | :------------------- | :---------------- | :-------- |
-| elysia *(Bun)*       | 144.2k            | 1.44×     |
-| **jero**             | **99.9k**         | **1.00×** |
-| django-bolt          | 91.2k             | 0.91×     |
-| gin *(Go)*           | 88.1k             | 0.88×     |
-| blacksheep           | 74.2k             | 0.74×     |
-| litestar             | 49.2k             | 0.49×     |
-| robyn                | 43.6k             | 0.44×     |
-| spring-boot *(Java)* | 41.7k             | 0.42×     |
-| fastapi              | 29.5k             | 0.30×     |
-| flask                | 26.9k             | 0.27×     |
+| elysia *(Bun)*       | 153.3k            | 1.54×     |
+| **jero**             | **99.6k**         | **1.00×** |
+| django-bolt          | 91.7k             | 0.92×     |
+| gin *(Go)*           | 85.6k             | 0.86×     |
+| blacksheep           | 78.0k             | 0.78×     |
+| litestar             | 50.2k             | 0.50×     |
+| spring-boot *(Java)* | 40.9k             | 0.41×     |
+| fastapi              | 31.5k             | 0.32×     |
+| flask                | 27.9k             | 0.28×     |
 
 All four workloads, the setup, and the caveats are in the
 **[Performance / Benchmarks docs](https://RogerThomas.github.io/jero/performance/)**;
